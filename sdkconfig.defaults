@@ -1,7 +1,10 @@
-# Target: ESP32-C6 (ESP32-C6-DevKitC-1, 8 MB flash "N8" variant; switch to 4MB for "N4")
+# Target: ESP32-C6 (ESP32-C6-DevKitC-1). Image header defaults to 4 MB: the
+# bootloader only rejects when detected flash < header, so a 4 MB header boots
+# on both N4 (4 MB) and N8 (8 MB) modules. Bump to 8MB only to use the full
+# flash of an N8 (the 3 MB app partition fits in 4 MB regardless).
 CONFIG_IDF_TARGET="esp32c6"
-CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
-CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
 
 # Custom partition table with a 3 MB app partition (default 1 MB factory was too
 # small for the ~1.1 MB binary). Fits 4 MB and 8 MB flash alike.

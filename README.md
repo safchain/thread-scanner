@@ -102,8 +102,10 @@ Boot logs are on UART0 (pin header, 115200 8N1), e.g. with a USB-UART adapter:
 
 Notes:
 
-- `sdkconfig.defaults` assumes the 8 MB flash of the DevKitC-1 "N8". For "N4"
-  (4 MB) change `CONFIG_ESPTOOLPY_FLASHSIZE` to `"4MB"`.
+- `sdkconfig.defaults` sets the flash size in the image header to 4 MB, which
+  boots on both N4 (4 MB) and N8 (8 MB) DevKitC-1 modules (the bootloader only
+  rejects when detected flash is *smaller* than the header). Set
+  `CONFIG_ESPTOOLPY_FLASHSIZE="8MB"` only if you want the upper half of an N8.
 - The app uses the custom `partitions.csv` with a 3 MB `factory` partition, so
   the ~1.1 MB binary fits with room to spare (also valid on 4 MB flash).
 - First scan cycle completes ~4 s after boot; lines then appear every 5 s.
