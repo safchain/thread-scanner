@@ -99,6 +99,9 @@ Notes:
 
 - `sdkconfig.defaults` assumes the 8 MB flash of the DevKitC-1 "N8". For "N4"
   (4 MB) change `CONFIG_ESPTOOLPY_FLASHSIZE` to `"4MB"`.
+- The app uses the "Single factory app (large)" partition table
+  (`CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE`), so the ~1.1 MB binary fits in the
+  app partition regardless of flash size.
 - First scan cycle completes ~4 s after boot; lines then appear every 5 s.
 - If no Thread network answers on a channel it simply doesn't appear in
   `thread[]`; the same for WiFi.
