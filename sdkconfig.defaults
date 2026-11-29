@@ -3,10 +3,13 @@ CONFIG_IDF_TARGET="esp32c6"
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
 
-# Large single-app partition so the ~1.1 MB binary fits (app fills the flash
-# after nvs/phy_init; adapts to the configured flash size)
-CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
-CONFIG_PARTITION_TABLE_SINGLE_APP=n
+# Custom partition table with a 3 MB app partition (default 1 MB factory was too
+# small for the ~1.1 MB binary). Fits 4 MB and 8 MB flash alike.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x8000
+CONFIG_PARTITION_TABLE_MD5=y
 
 # Console/log output goes to UART0 (pin header). The onboard USB port
 # (USB-Serial/JTAG CDC) is owned by the application and carries the JSONL stream.

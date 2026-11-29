@@ -67,6 +67,7 @@ WiFi entry: `ssid`, `bssid` (colon-separated), `channel`, `rssi` (dBm), `auth`
 ```
 CMakeLists.txt          project boilerplate
 sdkconfig.defaults      esp32c6 defaults (console on UART0, OpenThread, coexistence)
+partitions.csv          3 MB factory app partition
 main/app_main.c         init + 5 s scanner task
 main/usb_jsonl.c        JSONL writer on the USB-Serial/JTAG CDC port
 main/wifi_scan.c        WiFi active scan
@@ -87,6 +88,10 @@ idf.py set-target esp32c6   # picks up sdkconfig.defaults
 idf.py build
 idf.py -p /dev/ttyACM0 flash   # USB-Serial/JTAG port still handles download mode
 
+# If you previously built with an older sdkconfig.defaults, regenerate sdkconfig
+# first (defaults only apply when sdkconfig is (re)created):
+#   rm -f sdkconfig && idf.py set-target esp32c6 && idf.py build
+
 # consume the stream (baud is nominal on USB CDC)
 minicom -D /dev/ttyACM0 -b 115200
 # or: cat /dev/ttyACM0 | jq .
@@ -99,9 +104,8 @@ Notes:
 
 - `sdkconfig.defaults` assumes the 8 MB flash of the DevKitC-1 "N8". For "N4"
   (4 MB) change `CONFIG_ESPTOOLPY_FLASHSIZE` to `"4MB"`.
-- The app uses the "Single factory app (large)" partition table
-  (`CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE`), so the ~1.1 MB binary fits in the
-  app partition regardless of flash size.
+- The app uses the custom `partitions.csv` with a 3 MB `factory` partition, so
+  the ~1.1 MB binary fits with room to spare (also valid on 4 MB flash).
 - First scan cycle completes ~4 s after boot; lines then appear every 5 s.
 - If no Thread network answers on a channel it simply doesn't appear in
   `thread[]`; the same for WiFi.
