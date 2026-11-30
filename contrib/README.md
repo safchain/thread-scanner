@@ -21,8 +21,8 @@ python3 contrib/read_stream.py < dump.txt --stdin       # re-process a saved cap
 ```
 
 The script reconnects automatically if the USB port disappears (re-enumeration,
-reset), passes through non-JSON lines (e.g. boot logs) unchanged, and exits
-cleanly on Ctrl-C. Baud rate is nominal on USB CDC but accepted for minicom
-parity (`-b 115200`).
+reset), passes through non-JSON lines (e.g. boot logs) unchanged, drops WiFi
+entries without an SSID (hidden networks), and exits cleanly on Ctrl-C. Baud
+rate is nominal on USB CDC but accepted for minicom parity (`-b 115200`).
 
 Plain `minicom -D /dev/ttyACM0 -b 115200` or `cat /dev/ttyACM0 | jq .` work too.

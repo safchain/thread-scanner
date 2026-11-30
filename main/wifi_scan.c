@@ -26,7 +26,7 @@ esp_err_t wifi_scan_run(wifi_scan_result_t *out)
 
     wifi_scan_config_t scan_cfg = {
         .channel = 0, /* all channels */
-        .show_hidden = true,
+        .show_hidden = true, /* hidden APs are seen but dropped below (empty SSID) */
         .scan_type = WIFI_SCAN_TYPE_ACTIVE,
     };
     esp_err_t err = esp_wifi_scan_start(&scan_cfg, true);
@@ -51,15 +51,20 @@ esp_err_t wifi_scan_run(wifi_scan_result_t *out)
         free(recs);
         return ESP_ERR_NO_MEM;
     }
+    uint16_t kept = 0;
     for (uint16_t i = 0; i < num; i++) {
-        memcpy(out->aps[i].ssid, recs[i].ssid, sizeof(recs[i].ssid));
-        out->aps[i].ssid[sizeof(out->aps[i].ssid) - 1] = '\0';
-        memcpy(out->aps[i].bssid, recs[i].bssid, sizeof(out->aps[i].bssid));
-        out->aps[i].channel = recs[i].primary;
-        out->aps[i].rssi = recs[i].rssi;
-        out->aps[i].authmode = (uint8_t)recs[i].authmode;
+        if (recs[i].ssid[0] == '\0') {
+            continue; /* hidden AP: no SSID -> ignore */
+        }
+        wifi_ap_info_t *a = &out->aps[kept++];
+        memcpy(a->ssid, recs[i].ssid, sizeof(recs[i].ssid));
+        a->ssid[sizeof(a->ssid) - 1] = '\0';
+        memcpy(a->bssid, recs[i].bssid, sizeof(a->bssid));
+        a->channel = recs[i].primary;
+        a->rssi = recs[i].rssi;
+        a->authmode = (uint8_t)recs[i].authmode;
     }
-    out->count = num;
+    out->count = kept;
     free(recs);
     return ESP_OK;
 }

@@ -47,8 +47,13 @@ def parse_args(argv=None):
 
 
 def filter_obj(obj, radio, min_rssi):
-    """Return a copy of a scan object with the radio/rssi filters applied."""
+    """Return a copy of a scan object with the filters applied.
+
+    WiFi entries without an SSID (hidden networks) are always dropped.
+    """
     out = dict(obj)
+    if "wifi" in out:
+        out["wifi"] = [e for e in out["wifi"] if e.get("ssid")]
     if radio != "all":
         for key in ("thread", "wifi"):
             if key in out and key != radio:

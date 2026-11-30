@@ -41,6 +41,7 @@ Thread network entry:
 WiFi entry: `ssid`, `bssid` (colon-separated), `channel`, `rssi` (dBm), `auth`
 (`open`, `wep`, `wpa_psk`, `wpa2_psk`, `wpa_wpa2_psk`, `wpa3_psk`,
 `wpa2_wpa3_psk`, `enterprise`, `wapi_psk`, `owe`, `wpa3_ent_192`, `unknown`).
+WiFi APs without an SSID (hidden networks) are not emitted.
 
 ## Design notes
 
