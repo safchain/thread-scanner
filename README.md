@@ -73,6 +73,7 @@ main/usb_jsonl.c        JSONL writer on the USB-Serial/JTAG CDC port
 main/wifi_scan.c        WiFi active scan
 main/thread_scan.c      OpenThread active scan (channels 11-26)
 main/report.c           cJSON line builder
+contrib/read_stream.py  Python client that reads the USB port and prints/filters the JSONL stream
 ```
 
 ## Build, flash, read
@@ -95,6 +96,8 @@ idf.py -p /dev/ttyACM0 flash   # USB-Serial/JTAG port still handles download mod
 # consume the stream (baud is nominal on USB CDC)
 minicom -D /dev/ttyACM0 -b 115200
 # or: cat /dev/ttyACM0 | jq .
+# or the bundled Python client (pip install -r contrib/requirements.txt):
+python3 contrib/read_stream.py --pretty --min-rssi -70
 ```
 
 Boot logs are on UART0 (pin header, 115200 8N1), e.g. with a USB-UART adapter:
