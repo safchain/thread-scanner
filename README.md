@@ -17,7 +17,7 @@ Built with the Espressif stack: ESP-IDF v5.5.x, target `esp32c6`
 Every **5 seconds** the firmware emits one JSON line containing both radios:
 
 ```json
-{"type":"scan","uptime_ms":10234,"thread":[{"pan_id":"0x1a2b","ext_pan_id":"dead00beef00cafe","coordinator":"9a:8b:7c:6d:5e:4f:30:21","channel":15,"rssi":-47,"lqi":212}],"wifi":[{"ssid":"HomeNet","bssid":"aa:bb:cc:dd:ee:ff","channel":6,"rssi":-58,"auth":"wpa2_psk"}]}
+{"type":"scan","uptime_ms":10234,"thread":[{"pan_id":"0x1a2b","ext_pan_id":"dead00beef00cafe","coordinator":"9a:8b:7c:6d:5e:4f:30:21","band":"2.4GHz","channel":15,"rssi":-47,"lqi":212}],"wifi":[{"ssid":"HomeNet","bssid":"aa:bb:cc:dd:ee:ff","band":"2.4GHz","channel":6,"rssi":-58,"auth":"wpa2_psk"}]}
 ```
 
 | Field | Meaning |
