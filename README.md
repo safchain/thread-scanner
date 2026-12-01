@@ -34,14 +34,19 @@ Thread network entry:
 | `pan_id` | IEEE 802.15.4 PAN ID, e.g. `"0x1a2b"` |
 | `ext_pan_id` | Thread Extended PAN ID, 16 hex chars (from the beacon payload) |
 | `coordinator` | extended address of the network coordinator (beacon source), colon-separated |
+| `band` | always `"2.4GHz"` (IEEE 802.15.4 lives in the 2.4 GHz band) |
 | `channel` | 802.15.4 channel (11–26) |
 | `rssi` | received signal power of the beacon, dBm |
 | `lqi` | link quality indicator of the beacon |
 
-WiFi entry: `ssid`, `bssid` (colon-separated), `channel`, `rssi` (dBm), `auth`
+WiFi entry: `ssid`, `bssid` (colon-separated), `band` (`"2.4GHz"` on the C6 —
+the chip has no 5 GHz radio; derived from the channel, so `"5GHz"` would appear
+on a dual-band chip), `channel`, `rssi` (dBm), `auth`
 (`open`, `wep`, `wpa_psk`, `wpa2_psk`, `wpa_wpa2_psk`, `wpa3_psk`,
 `wpa2_wpa3_psk`, `enterprise`, `wapi_psk`, `owe`, `wpa3_ent_192`, `unknown`).
-WiFi APs without an SSID (hidden networks) are not emitted.
+WiFi APs without an SSID (hidden networks) are not emitted. Two entries with the
+same SSID but different BSSIDs are different radios of the same AP (e.g. two
+2.4 GHz channels, or a mesh node) — on the C6 both are always 2.4 GHz.
 
 ## Design notes
 

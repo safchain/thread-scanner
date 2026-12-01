@@ -24,6 +24,17 @@ static void fmt_ext_pan_id(char dst[17], const uint8_t src[8])
              src[0], src[1], src[2], src[3], src[4], src[5], src[6], src[7]);
 }
 
+static const char *wifi_band_str(uint8_t channel)
+{
+    if (channel >= 1 && channel <= 14) {
+        return "2.4GHz";
+    }
+    if (channel >= 36 && channel <= 177) {
+        return "5GHz";
+    }
+    return "unknown";
+}
+
 static const char *auth_mode_str(uint8_t mode)
 {
     switch ((wifi_auth_mode_t)mode) {
@@ -62,6 +73,7 @@ char *report_build_json(uint32_t uptime_ms, const wifi_scan_result_t *wifi, cons
         cJSON_AddStringToObject(o, "pan_id", pan_id);
         cJSON_AddStringToObject(o, "ext_pan_id", ext_pan_id);
         cJSON_AddStringToObject(o, "coordinator", coordinator);
+        cJSON_AddStringToObject(o, "band", "2.4GHz"); /* IEEE 802.15.4 channels 11-26 */
         cJSON_AddNumberToObject(o, "channel", n->channel);
         cJSON_AddNumberToObject(o, "rssi", n->rssi);
         cJSON_AddNumberToObject(o, "lqi", n->lqi);
@@ -76,6 +88,7 @@ char *report_build_json(uint32_t uptime_ms, const wifi_scan_result_t *wifi, cons
         cJSON *o = cJSON_CreateObject();
         cJSON_AddStringToObject(o, "ssid", a->ssid);
         cJSON_AddStringToObject(o, "bssid", bssid);
+        cJSON_AddStringToObject(o, "band", wifi_band_str(a->channel));
         cJSON_AddNumberToObject(o, "channel", a->channel);
         cJSON_AddNumberToObject(o, "rssi", a->rssi);
         cJSON_AddStringToObject(o, "auth", auth_mode_str(a->authmode));
