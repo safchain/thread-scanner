@@ -1,0 +1,30 @@
+# Target: ESP32-C6 (ESP32-C6-DevKitC-1). Image header defaults to 4 MB: the
+# bootloader only rejects when detected flash < header, so a 4 MB header boots
+# on both N4 (4 MB) and N8 (8 MB) modules. Bump to 8MB only to use the full
+# flash of an N8 (the 3 MB app partition fits in 4 MB regardless).
+CONFIG_IDF_TARGET="esp32c6"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+
+# Custom partition table with a 3 MB app partition (default 1 MB factory was too
+# small for the ~1.1 MB binary). Fits 4 MB and 8 MB flash alike.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x8000
+CONFIG_PARTITION_TABLE_MD5=y
+
+# Console/log output goes to UART0 (pin header). The onboard USB port
+# (USB-Serial/JTAG CDC) is owned by the application and carries the JSONL stream.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=n
+
+# OpenThread with the native IEEE 802.15.4 radio, used for scanning only
+# (the device never joins a network).
+CONFIG_OPENTHREAD_ENABLED=y
+CONFIG_OPENTHREAD_CLI=n
+
+# WiFi and 802.15.4 share the single 2.4 GHz radio on the C6: software coexistence.
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
