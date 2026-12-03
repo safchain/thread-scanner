@@ -104,9 +104,11 @@ idf.py set-target esp32c6   # picks up sdkconfig.defaults
 idf.py build
 idf.py -p /dev/ttyACM0 flash   # USB-Serial/JTAG port still handles download mode
 
-# If you previously built with an older sdkconfig.defaults, regenerate sdkconfig
-# first (defaults only apply when sdkconfig is (re)created):
+# IMPORTANT: sdkconfig.defaults only applies when sdkconfig is (re)created.
+# After every `git pull` that may change sdkconfig.defaults, regenerate:
 #   rm -f sdkconfig && idf.py set-target esp32c6 && idf.py build
+# (Otherwise you get errors like "esp_bt.h: No such file or directory" when
+#  CONFIG_BT_ENABLED was added, or a stale partition table.)
 
 # consume the stream (baud is nominal on USB CDC)
 minicom -D /dev/ttyACM0 -b 115200

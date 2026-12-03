@@ -1,5 +1,10 @@
 #include "ble_uart.h"
 
+#include "sdkconfig.h"
+#if !CONFIG_BT_ENABLED
+#error "Hevea Probe BLE needs CONFIG_BT_ENABLED=y (set in sdkconfig.defaults). Regenerate the config: rm -f sdkconfig && idf.py set-target esp32c6 && idf.py build"
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
