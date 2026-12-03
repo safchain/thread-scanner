@@ -1,4 +1,4 @@
-# thread-scanner
+# Hevea Probe
 
 ESP32-C6 signal power detector. The board passively scans for **Thread
 (IEEE 802.15.4)** networks and **WiFi** access points, and streams the results
@@ -67,7 +67,7 @@ same SSID but different BSSIDs are different radios of the same AP (e.g. two
   installs the `usb_serial_jtag` driver on it and writes the JSONL stream there,
   so a single USB cable gives `/dev/ttyACM0` with pure JSONL. Console logs go
   to UART0 instead (see `sdkconfig.defaults`), so the stream stays clean.
-- **BLE**: the device also advertises as `thread-scanner` and exposes a Nordic
+- **BLE**: the device also advertises as `Hevea Probe` and exposes a Nordic
   UART Service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`). Each JSONL line is sent
   as notifications on the TX characteristic (`6E400003-...`), chunked to the
   negotiated MTU (local MTU 517 requested). RX (`6E400002-...`) accepts writes

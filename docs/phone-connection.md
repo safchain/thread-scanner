@@ -4,7 +4,7 @@ Two options: **BLE (no cable)** — recommended — or a USB cable.
 
 ## Option A: BLE (no cable)
 
-The firmware advertises as BLE device **`thread-scanner`** with a Nordic UART
+The firmware advertises as BLE device **`Hevea Probe`** with a Nordic UART
 Service (NUS):
 
 - Service: `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`
@@ -14,7 +14,7 @@ Service (NUS):
 - RX (write): `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` — accepted, currently ignored
 
 On Android use **Serial Bluetooth Terminal** (Kai Morich): scan, connect to
-`thread-scanner`, enable notifications on the TX characteristic — the JSONL
+`Hevea Probe`, enable notifications on the TX characteristic — the JSONL
 stream appears and can be logged to a file. No pairing required; the link is
 unencrypted, so use it on trusted networks only. BLE, WiFi and 802.15.4 share
 the C6's single 2.4 GHz radio via software coexistence, so scanning continues

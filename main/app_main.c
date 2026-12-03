@@ -64,5 +64,5 @@ void app_main(void)
     thread_scan_init();
 
     xTaskCreate(scanner_task, "scanner", SCANNER_TASK_STACK, NULL, 5, NULL);
-    ESP_LOGI(TAG, "thread-scanner up: one JSONL line every %d ms on USB CDC and BLE NUS", SCAN_PERIOD_MS);
+    ESP_LOGI(TAG, "Hevea Probe up: one JSONL line every %d ms on USB CDC and BLE NUS", SCAN_PERIOD_MS);
 }

@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-/* Start BLE: advertise as "thread-scanner" with a Nordic UART Service (NUS).
+/* Start BLE: advertise as "Hevea Probe" with a Nordic UART Service (NUS).
  * JSONL lines are pushed as notifications on the NUS TX characteristic. */
 void ble_uart_init(void);
 

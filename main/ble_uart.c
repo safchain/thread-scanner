@@ -15,7 +15,7 @@
 
 #define TAG "ble_uart"
 
-#define BLE_DEVICE_NAME "thread-scanner"
+#define BLE_DEVICE_NAME "Hevea Probe"
 #define BLE_APP_ID      0
 #define NUS_NUM_HANDLES 8
 #define BLE_LOCAL_MTU   517
