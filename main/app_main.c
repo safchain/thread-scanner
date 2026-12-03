@@ -10,6 +10,7 @@
 #include "freertos/task.h"
 #include "nvs_flash.h"
 
+#include "ble_uart.h"
 #include "report.h"
 #include "thread_scan.h"
 #include "usb_jsonl.h"
@@ -40,6 +41,7 @@ static void scanner_task(void *arg)
         char *line = report_build_json((uint32_t)(esp_timer_get_time() / 1000), &wifi, &thread);
         if (line != NULL) {
             usb_jsonl_write_line(line);
+            ble_uart_send(line);
             free(line);
         }
         free(wifi.aps);
@@ -57,9 +59,10 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_vfs_eventfd_register(&eventfd_config));
 
     usb_jsonl_init();
+    ble_uart_init();
     wifi_scan_init();
     thread_scan_init();
 
     xTaskCreate(scanner_task, "scanner", SCANNER_TASK_STACK, NULL, 5, NULL);
-    ESP_LOGI(TAG, "thread-scanner up: one JSONL line every %d ms on the USB CDC port", SCAN_PERIOD_MS);
+    ESP_LOGI(TAG, "thread-scanner up: one JSONL line every %d ms on USB CDC and BLE NUS", SCAN_PERIOD_MS);
 }

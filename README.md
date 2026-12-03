@@ -67,6 +67,13 @@ same SSID but different BSSIDs are different radios of the same AP (e.g. two
   installs the `usb_serial_jtag` driver on it and writes the JSONL stream there,
   so a single USB cable gives `/dev/ttyACM0` with pure JSONL. Console logs go
   to UART0 instead (see `sdkconfig.defaults`), so the stream stays clean.
+- **BLE**: the device also advertises as `thread-scanner` and exposes a Nordic
+  UART Service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`). Each JSONL line is sent
+  as notifications on the TX characteristic (`6E400003-...`), chunked to the
+  negotiated MTU (local MTU 517 requested). RX (`6E400002-...`) accepts writes
+  and ignores them. Reading the TX characteristic returns the last line. Works
+  with phone apps such as Serial Bluetooth Terminal — no cable needed. The link
+  is unencrypted; use it on trusted networks only. See `docs/phone-connection.md`.
 
 ## Layout
 
@@ -76,10 +83,12 @@ sdkconfig.defaults      esp32c6 defaults (console on UART0, OpenThread, coexiste
 partitions.csv          3 MB factory app partition
 main/app_main.c         init + 5 s scanner task
 main/usb_jsonl.c        JSONL writer on the USB-Serial/JTAG CDC port
+main/ble_uart.c         BLE Nordic UART Service (NUS) streaming the same JSONL lines
 main/wifi_scan.c        WiFi active scan
 main/thread_scan.c      OpenThread active scan (channels 11-26)
 main/report.c           cJSON line builder
 contrib/read_stream.py  Python client that reads the USB port and prints/filters the JSONL stream
+docs/phone-connection.md  wiring/options to connect a phone (USB cable or BLE)
 ```
 
 ## Build, flash, read
