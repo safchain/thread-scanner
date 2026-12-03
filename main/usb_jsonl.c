@@ -31,3 +31,8 @@ esp_err_t usb_jsonl_write_line(const char *line)
     usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(200));
     return ESP_OK;
 }
+
+bool usb_jsonl_is_connected(void)
+{
+    return usb_serial_jtag_is_connected();
+}

@@ -32,6 +32,13 @@ static void scanner_task(void *arg)
     (void)arg;
     TickType_t last_wake = xTaskGetTickCount();
     while (1) {
+        /* Scan only while a client is attached: a USB host on the CDC port or
+         * a connected BLE client. Otherwise just poll every 500 ms. */
+        if (!usb_jsonl_is_connected() && !ble_uart_is_connected()) {
+            last_wake = xTaskGetTickCount();
+            vTaskDelay(pdMS_TO_TICKS(500));
+            continue;
+        }
         wifi_scan_result_t wifi = {0};
         thread_scan_result_t thread = {0};
 

@@ -322,6 +322,11 @@ void ble_uart_init(void)
     ESP_LOGI(TAG, "BLE up, local MTU %d, advertising as '%s'", BLE_LOCAL_MTU, BLE_DEVICE_NAME);
 }
 
+bool ble_uart_is_connected(void)
+{
+    return s_ble_ok && s_connected;
+}
+
 void ble_uart_send(const char *line)
 {
     if (!s_ble_ok || !s_connected || !s_notify_enabled) {

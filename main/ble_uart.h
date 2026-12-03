@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -17,6 +19,9 @@ void ble_uart_send(const char *line);
  * Events: init_failed, advertising, connected, disconnected. */
 typedef void (*ble_uart_status_cb_t)(const char *json_line);
 void ble_uart_set_status_cb(ble_uart_status_cb_t cb);
+
+/* True when a BLE client is currently connected. */
+bool ble_uart_is_connected(void);
 
 #ifdef __cplusplus
 }

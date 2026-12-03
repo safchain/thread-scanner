@@ -67,6 +67,12 @@ same SSID but different BSSIDs are different radios of the same AP (e.g. two
   installs the `usb_serial_jtag` driver on it and writes the JSONL stream there,
   so a single USB cable gives `/dev/ttyACM0` with pure JSONL. Console logs go
   to UART0 instead (see `sdkconfig.defaults`), so the stream stays clean.
+- **Scan on demand**: the device scans only while a client is attached — a USB
+  host on the CDC port (`/dev/ttyACM0`) or a connected BLE client. When idle it
+  polls every 500 ms and emits nothing but the `boot` line; the first scan runs
+  immediately when a client connects, then one line every 5 s. WiFi, Thread and
+  BLE coexist on the C6's single 2.4 GHz radio, so scanning continues while a
+  BLE client is connected.
 - **BLE**: the device also advertises as `Hevea Probe` and exposes a Nordic
   UART Service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`). Each JSONL line is sent
   as notifications on the TX characteristic (`6E400003-...`), chunked to the
@@ -128,6 +134,7 @@ Notes:
   `CONFIG_ESPTOOLPY_FLASHSIZE="8MB"` only if you want the upper half of an N8.
 - The app uses the custom `partitions.csv` with a 3 MB `factory` partition, so
   the ~1.1 MB binary fits with room to spare (also valid on 4 MB flash).
-- First scan cycle completes ~4 s after boot; lines then appear every 5 s.
+- Scanning starts as soon as a client connects (USB host or BLE); while no
+  client is attached, no scan lines are emitted. While active, one line per 5 s.
 - If no Thread network answers on a channel it simply doesn't appear in
   `thread[]`; the same for WiFi.
