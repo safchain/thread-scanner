@@ -22,7 +22,7 @@ Every **5 seconds** the firmware emits one JSON line containing both radios:
 
 | Field | Meaning |
 |---|---|
-| `type` | always `"scan"` for now; reserved for future message types |
+| `type` | `"scan"` for scan lines; also `"boot"` once at startup and `"ble"` status events (`event`: `advertising`, `connected`, `disconnected`, `init_failed`, `adv_start_failed`) |
 | `uptime_ms` | device uptime in milliseconds |
 | `thread[]` | one entry per detected Thread network (see below) |
 | `wifi[]` | one entry per detected WiFi AP |

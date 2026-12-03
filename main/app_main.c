@@ -21,6 +21,12 @@
 
 static const char *TAG = "app_main";
 
+/* mirror BLE status events onto the USB JSONL stream */
+static void ble_status_to_usb(const char *line)
+{
+    usb_jsonl_write_line(line);
+}
+
 static void scanner_task(void *arg)
 {
     (void)arg;
@@ -59,9 +65,10 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_vfs_eventfd_register(&eventfd_config));
 
     usb_jsonl_init();
-    /* announce ourselves on the stream right away, so `cat /dev/ttyACM0`
+    /* announce ourselves on the stream right away, so watching the USB port
      * proves the firmware booted even if a later init step aborts */
     usb_jsonl_write_line("{\"type\":\"boot\",\"device\":\"Hevea Probe\",\"outputs\":[\"usb\",\"ble\"]}");
+    ble_uart_set_status_cb(ble_status_to_usb);
     ble_uart_init();
     wifi_scan_init();
     thread_scan_init();

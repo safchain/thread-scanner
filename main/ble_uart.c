@@ -47,8 +47,25 @@ static uint16_t s_cccd_handle; /* CCCD of the TX characteristic */
 static volatile bool s_connected;
 static volatile bool s_notify_enabled;
 static volatile uint16_t s_mtu = 23;
+static bool s_ble_ok;
 static char s_last_line[LAST_LINE_MAX];
 static SemaphoreHandle_t s_lock;
+static ble_uart_status_cb_t s_status_cb;
+
+void ble_uart_set_status_cb(ble_uart_status_cb_t cb)
+{
+    s_status_cb = cb;
+}
+
+static void emit_status(const char *event)
+{
+    if (s_status_cb == NULL) {
+        return;
+    }
+    char line[128];
+    snprintf(line, sizeof(line), "{\"type\":\"ble\",\"event\":\"%s\",\"device\":\"%s\"}", event, BLE_DEVICE_NAME);
+    s_status_cb(line);
+}
 
 #define ADV_CONFIG_FLAG      (1 << 0)
 #define SCAN_RSP_CONFIG_FLAG (1 << 1)
@@ -111,8 +128,10 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param
     case ESP_GAP_BLE_ADV_START_COMPLETE_EVT:
         if (param->adv_start_cmpl.status != ESP_BT_STATUS_SUCCESS) {
             ESP_LOGE(TAG, "advertising start failed: %d", param->adv_start_cmpl.status);
+            emit_status("adv_start_failed");
         } else {
             ESP_LOGI(TAG, "advertising started as '%s'", BLE_DEVICE_NAME);
+            emit_status("advertising");
         }
         break;
     default:
@@ -184,6 +203,7 @@ static void gatts_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_
     case ESP_GATTS_CONNECT_EVT: {
         s_conn_id = param->connect.conn_id;
         s_connected = true;
+        emit_status("connected");
         ESP_LOGI(TAG, "client connected, conn_id %d", s_conn_id);
         esp_ble_conn_update_params_t conn_params = {0};
         memcpy(conn_params.bda, param->connect.remote_bda, sizeof(esp_bd_addr_t));
@@ -199,6 +219,7 @@ static void gatts_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_
         s_connected = false;
         s_notify_enabled = false;
         s_mtu = 23;
+        emit_status("disconnected");
         esp_ble_gap_start_advertising(&s_adv_params);
         break;
     case ESP_GATTS_WRITE_EVT:
@@ -245,22 +266,65 @@ void ble_uart_init(void)
     s_lock = xSemaphoreCreateMutex();
     configASSERT(s_lock);
 
+    /* Non-fatal on purpose: a BLE init failure must not abort the app (which
+     * would kill the USB JSONL stream too). We log, emit a status line and
+     * leave s_ble_ok = false so ble_uart_send() becomes a no-op. */
+    esp_err_t ret;
     esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_bt_controller_init(&bt_cfg));
-    ESP_ERROR_CHECK(esp_bt_controller_enable(ESP_BT_MODE_BLE));
-    ESP_ERROR_CHECK(esp_bluedroid_init());
-    ESP_ERROR_CHECK(esp_bluedroid_enable());
-    ESP_ERROR_CHECK(esp_ble_gatt_set_local_mtu(BLE_LOCAL_MTU));
-    ESP_ERROR_CHECK(esp_ble_gatts_register_callback(gatts_event_handler));
-    ESP_ERROR_CHECK(esp_ble_gap_register_callback(gap_event_handler));
-    ESP_ERROR_CHECK(esp_ble_gatts_app_register(BLE_APP_ID));
+    ret = esp_bt_controller_init(&bt_cfg);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "controller init failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
+    ret = esp_bt_controller_enable(ESP_BT_MODE_BLE);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "controller enable failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
+    ret = esp_bluedroid_init();
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "bluedroid init failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
+    ret = esp_bluedroid_enable();
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "bluedroid enable failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
+    ret = esp_ble_gatt_set_local_mtu(BLE_LOCAL_MTU);
+    if (ret != ESP_OK) {
+        ESP_LOGW(TAG, "set local MTU %d failed: %s (continuing with default)", BLE_LOCAL_MTU, esp_err_to_name(ret));
+    }
+    ret = esp_ble_gatts_register_callback(gatts_event_handler);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "gatts register failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
+    ret = esp_ble_gap_register_callback(gap_event_handler);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "gap register failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
+    ret = esp_ble_gatts_app_register(BLE_APP_ID);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "gatts app register failed: %s", esp_err_to_name(ret));
+        emit_status("init_failed");
+        return;
+    }
     esp_bt_controller_mem_release(ESP_BT_MODE_CLASSIC_BT);
+    s_ble_ok = true;
     ESP_LOGI(TAG, "BLE up, local MTU %d, advertising as '%s'", BLE_LOCAL_MTU, BLE_DEVICE_NAME);
 }
 
 void ble_uart_send(const char *line)
 {
-    if (!s_connected || !s_notify_enabled) {
+    if (!s_ble_ok || !s_connected || !s_notify_enabled) {
         return;
     }
     size_t len = strlen(line);
