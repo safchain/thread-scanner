@@ -59,6 +59,9 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_vfs_eventfd_register(&eventfd_config));
 
     usb_jsonl_init();
+    /* announce ourselves on the stream right away, so `cat /dev/ttyACM0`
+     * proves the firmware booted even if a later init step aborts */
+    usb_jsonl_write_line("{\"type\":\"boot\",\"device\":\"Hevea Probe\",\"outputs\":[\"usb\",\"ble\"]}");
     ble_uart_init();
     wifi_scan_init();
     thread_scan_init();
