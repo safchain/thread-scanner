@@ -1,4 +1,26 @@
-# Connecting the ESP32-C6 DevKitC-1 to a phone over USB
+# Connecting the ESP32-C6 DevKitC-1 to a phone
+
+Two options: **BLE (no cable)** — recommended — or a USB cable.
+
+## Option A: BLE (no cable)
+
+The firmware advertises as BLE device **`Hevea Probe`** with a Nordic UART
+Service (NUS):
+
+- Service: `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`
+- TX (notify): `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` — each JSONL scan line is
+  pushed here (chunked to the negotiated MTU, local MTU 517 requested); reading
+  it returns the last emitted line
+- RX (write): `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` — accepted, currently ignored
+
+On Android use **Serial Bluetooth Terminal** (Kai Morich): scan, connect to
+`Hevea Probe`, enable notifications on the TX characteristic — the JSONL
+stream appears and can be logged to a file. No pairing required; the link is
+unencrypted, so use it on trusted networks only. BLE, WiFi and 802.15.4 share
+the C6's single 2.4 GHz radio via software coexistence, so scanning continues
+while BLE is connected.
+
+## Option B: USB cable
 
 The DevKitC-1's USB-C port (female) is wired to the chip's USB-Serial/JTAG
 controller, which our firmware uses as a USB CDC ACM **device** carrying the

@@ -1,6 +1,6 @@
 # contrib
 
-Host-side helpers for the thread-scanner firmware.
+Host-side helpers for the Hevea Probe firmware.
 
 ## read_stream.py — JSONL stream client
 

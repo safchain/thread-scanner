@@ -1,4 +1,4 @@
-# thread-scanner
+# Hevea Probe
 
 ESP32-C6 signal power detector. The board passively scans for **Thread
 (IEEE 802.15.4)** networks and **WiFi** access points, and streams the results
@@ -22,7 +22,7 @@ Every **5 seconds** the firmware emits one JSON line containing both radios:
 
 | Field | Meaning |
 |---|---|
-| `type` | always `"scan"` for now; reserved for future message types |
+| `type` | `"scan"` for scan lines; also `"boot"` once at startup and `"ble"` status events (`event`: `advertising`, `connected`, `disconnected`, `init_failed`, `adv_start_failed`) |
 | `uptime_ms` | device uptime in milliseconds |
 | `thread[]` | one entry per detected Thread network (see below) |
 | `wifi[]` | one entry per detected WiFi AP |
@@ -67,6 +67,19 @@ same SSID but different BSSIDs are different radios of the same AP (e.g. two
   installs the `usb_serial_jtag` driver on it and writes the JSONL stream there,
   so a single USB cable gives `/dev/ttyACM0` with pure JSONL. Console logs go
   to UART0 instead (see `sdkconfig.defaults`), so the stream stays clean.
+- **Scan on demand**: the device scans only while a client is attached — a USB
+  host on the CDC port (`/dev/ttyACM0`) or a connected BLE client. When idle it
+  polls every 500 ms and emits nothing but the `boot` line; the first scan runs
+  immediately when a client connects, then one line every 5 s. WiFi, Thread and
+  BLE coexist on the C6's single 2.4 GHz radio, so scanning continues while a
+  BLE client is connected.
+- **BLE**: the device also advertises as `Hevea Probe` and exposes a Nordic
+  UART Service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`). Each JSONL line is sent
+  as notifications on the TX characteristic (`6E400003-...`), chunked to the
+  negotiated MTU (local MTU 517 requested). RX (`6E400002-...`) accepts writes
+  and ignores them. Reading the TX characteristic returns the last line. Works
+  with phone apps such as Serial Bluetooth Terminal — no cable needed. The link
+  is unencrypted; use it on trusted networks only. See `docs/phone-connection.md`.
 
 ## Layout
 
@@ -76,10 +89,12 @@ sdkconfig.defaults      esp32c6 defaults (console on UART0, OpenThread, coexiste
 partitions.csv          3 MB factory app partition
 main/app_main.c         init + 5 s scanner task
 main/usb_jsonl.c        JSONL writer on the USB-Serial/JTAG CDC port
+main/ble_uart.c         BLE Nordic UART Service (NUS) streaming the same JSONL lines
 main/wifi_scan.c        WiFi active scan
 main/thread_scan.c      OpenThread active scan (channels 11-26)
 main/report.c           cJSON line builder
 contrib/read_stream.py  Python client that reads the USB port and prints/filters the JSONL stream
+docs/phone-connection.md  wiring/options to connect a phone (USB cable or BLE)
 ```
 
 ## Build, flash, read
@@ -95,9 +110,11 @@ idf.py set-target esp32c6   # picks up sdkconfig.defaults
 idf.py build
 idf.py -p /dev/ttyACM0 flash   # USB-Serial/JTAG port still handles download mode
 
-# If you previously built with an older sdkconfig.defaults, regenerate sdkconfig
-# first (defaults only apply when sdkconfig is (re)created):
+# IMPORTANT: sdkconfig.defaults only applies when sdkconfig is (re)created.
+# After every `git pull` that may change sdkconfig.defaults, regenerate:
 #   rm -f sdkconfig && idf.py set-target esp32c6 && idf.py build
+# (Otherwise you get errors like "esp_bt.h: No such file or directory" when
+#  CONFIG_BT_ENABLED was added, or a stale partition table.)
 
 # consume the stream (baud is nominal on USB CDC)
 minicom -D /dev/ttyACM0 -b 115200
@@ -117,6 +134,7 @@ Notes:
   `CONFIG_ESPTOOLPY_FLASHSIZE="8MB"` only if you want the upper half of an N8.
 - The app uses the custom `partitions.csv` with a 3 MB `factory` partition, so
   the ~1.1 MB binary fits with room to spare (also valid on 4 MB flash).
-- First scan cycle completes ~4 s after boot; lines then appear every 5 s.
+- Scanning starts as soon as a client connects (USB host or BLE); while no
+  client is attached, no scan lines are emitted. While active, one line per 5 s.
 - If no Thread network answers on a channel it simply doesn't appear in
   `thread[]`; the same for WiFi.

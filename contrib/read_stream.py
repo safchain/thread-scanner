@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Client for the thread-scanner firmware JSONL stream.
+"""Client for the Hevea Probe firmware JSONL stream.
 
 Reads the USB CDC serial port of the ESP32-C6 (or stdin) and prints one JSON
 object per line, optionally filtered and pretty-printed.
@@ -27,7 +27,7 @@ DEFAULT_BAUD = 115200
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
-        description="Read the thread-scanner JSONL stream from the ESP32-C6 USB CDC port."
+        description="Read the Hevea Probe JSONL stream from the ESP32-C6 USB CDC port."
     )
     p.add_argument("-p", "--port", default=DEFAULT_PORT,
                    help=f"serial device (default: {DEFAULT_PORT})")
